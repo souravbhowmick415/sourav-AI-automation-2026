@@ -1,0 +1,26 @@
+[
+  {
+    "customer_id": "C001",
+    "company_name": "ABC Technologies",
+    "contact_name": "John Smith",
+    "contact_title": "Sales Manager",
+    "address": "123 Main Street",
+    "city": "Kolkata",
+    "region": "West Bengal",
+    "postal_code": "700001",
+    "country": "India",
+    "phone": "9876543210"
+  },
+  {
+    "customer_id": "C002",
+    "company_name": "XYZ Solutions",
+    "contact_name": "David Brown",
+    "contact_title": "IT Manager",
+    "address": "45 Park Street",
+    "city": "Mumbai",
+    "region": "Maharashtra",
+    "postal_code": "400001",
+    "country": "India",
+    "phone": "9876543211"
+  }
+]
