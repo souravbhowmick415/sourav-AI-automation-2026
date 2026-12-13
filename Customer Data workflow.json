@@ -1,0 +1,636 @@
+{
+  "name": "Customer Data workflow-without API",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {},
+        "options": {
+          "downloadAttachments": true
+        }
+      },
+      "id": "6e956dae-3115-4f08-961e-52a5e84765e7",
+      "name": "Gmail Trigger",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -208,
+        96
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "7TlN4nZZ9IOz7uQf",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "attachment_0",
+        "options": {}
+      },
+      "id": "03de9093-7936-4e2d-8c0d-c9399814fc63",
+      "name": "Extract from File",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        96
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=< Customer Data>\n{{ $json.text }}\n</Customer Data>",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "Given the customer details in the <Customer Data> xml tags, the text may contain MULTIPLE customer records. Extract EVERY customer record, do not stop at the first one. Return all of them in the customers array, one object per customer. For each customer extract the information below.  \n\nCustomer id - Required-- this value should not be null\ncompany name -Required\ncontact name-Required\ncontact title-Required\naddress-Required- return a plain string (never an array); use an empty string if there is no value.  \ncity -Required- return a plain string (never an array); use an empty string if there is no value.  \nregion - Required- return a plain string (never an array); use an empty string if there is no value.  \npostal code - Required- return a plain string (never an array); use an empty string if there is no value.  \ncountry -Required- return a plain string (never an array); use an empty string if there is no value.  \nphone  -Required- return a plain string (never an array); use an empty string if there is no value.  "
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "id": "94e7be36-1cbc-496c-b625-22231e020ebf",
+      "name": "Basic LLM Chain",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        656,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "7897f999-b93a-4672-9912-5e9bf2df99b4",
+      "name": "OpenRouter Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        544,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "efc8ac76-aa51-4dd9-b9fb-00853fd94da3",
+      "name": "Auto-fixing Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserAutofixing",
+      "typeVersion": 1,
+      "position": [
+        784,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"customers\": [\n    {\n      \"customer_id\": \"string\",\n      \"company_name\": \"string\",\n      \"contact_name\": \"string\",\n      \"contact_title\": \"string\",\n      \"address\": \"string\",\n      \"city\": \"string\",\n      \"region\": \"string\",\n      \"postal_code\": \"string\",\n      \"country\": \"string\",\n      \"phone\": \"string\"\n    }\n  ]\n}"
+      },
+      "id": "9677c979-4381-4875-9d03-70d0fe5b4fae",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        992,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output.customers",
+        "options": {}
+      },
+      "id": "cd030954-882e-40a2-a798-871afe3acd6b",
+      "name": "Split Customers",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1072,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "c3275a84-1b47-419c-827a-352e0298edef",
+      "name": "Loop Over Items",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -16,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Get a file - trigger\n\nGmail\n",
+        "height": 272,
+        "width": 352,
+        "color": 6
+      },
+      "id": "c5efd879-1af1-4427-b8a4-441e55f8de21",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -224,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Pre-processing\n\nData Formatting \n\n",
+        "height": 272,
+        "width": 352,
+        "color": 3
+      },
+      "id": "6ff0794f-f096-4b3b-bb36-aa073a01bc87",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        192,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Extract Key data Information \n\nLLM",
+        "height": 272,
+        "width": 368,
+        "color": 2
+      },
+      "id": "288d44c5-d72e-4e59-83ec-ba11c95777ac",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        624,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Output data \n Database \n",
+        "height": 272,
+        "width": 368
+      },
+      "id": "d32b078f-60d9-4ad3-8d0f-4616bd6386ca",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "",
+          "cachedResultUrl": ""
+        },
+        "table": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "",
+          "cachedResultUrl": ""
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Company Name": "={{ $json.company_name }}",
+            "Customer ID": "={{ $json.customer_id }}",
+            "Contact Name": "={{ $json.contact_name }}",
+            "Contact Title": "={{ $json.contact_title }}",
+            "Address": "={{ $json.address || null }}",
+            "City": "={{ $json.city || null }}",
+            "Region": "={{ $json.region || null }}",
+            "Postal Code": "={{ $json.postal_code || null }}",
+            "Phone": "={{ $json.phone || null }}",
+            "Country": "={{ $json.country || null }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Customer ID",
+              "displayName": "Customer ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Company Name",
+              "displayName": "Company Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Contact Name",
+              "displayName": "Contact Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Contact Title",
+              "displayName": "Contact Title",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Sales Representative",
+                  "value": "Sales Representative"
+                },
+                {
+                  "name": "Owner",
+                  "value": "Owner"
+                },
+                {
+                  "name": "Order Administrator",
+                  "value": "Order Administrator"
+                },
+                {
+                  "name": "Marketing Manager",
+                  "value": "Marketing Manager"
+                },
+                {
+                  "name": "Accounting Manager",
+                  "value": "Accounting Manager"
+                },
+                {
+                  "name": "Sales Agent",
+                  "value": "Sales Agent"
+                },
+                {
+                  "name": "Sales Associate",
+                  "value": "Sales Associate"
+                },
+                {
+                  "name": "Sales Manager",
+                  "value": "Sales Manager"
+                },
+                {
+                  "name": "Marketing Assistant",
+                  "value": "Marketing Assistant"
+                },
+                {
+                  "name": "Assistant Sales Agent",
+                  "value": "Assistant Sales Agent"
+                },
+                {
+                  "name": "Assistant Sales Representative",
+                  "value": "Assistant Sales Representative"
+                },
+                {
+                  "name": "Owner/Marketing Assistant",
+                  "value": "Owner/Marketing Assistant"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Address",
+              "displayName": "Address",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "City",
+              "displayName": "City",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Region",
+              "displayName": "Region",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Postal Code",
+              "displayName": "Postal Code",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Country",
+              "displayName": "Country",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Germany",
+                  "value": "Germany"
+                },
+                {
+                  "name": "Mexico",
+                  "value": "Mexico"
+                },
+                {
+                  "name": "UK",
+                  "value": "UK"
+                },
+                {
+                  "name": "Sweden",
+                  "value": "Sweden"
+                },
+                {
+                  "name": "France",
+                  "value": "France"
+                },
+                {
+                  "name": "Spain",
+                  "value": "Spain"
+                },
+                {
+                  "name": "Canada",
+                  "value": "Canada"
+                },
+                {
+                  "name": "Argentina",
+                  "value": "Argentina"
+                },
+                {
+                  "name": "Switzerland",
+                  "value": "Switzerland"
+                },
+                {
+                  "name": "Brazil",
+                  "value": "Brazil"
+                },
+                {
+                  "name": "Austria",
+                  "value": "Austria"
+                },
+                {
+                  "name": "Italy",
+                  "value": "Italy"
+                },
+                {
+                  "name": "Portugal",
+                  "value": "Portugal"
+                },
+                {
+                  "name": "USA",
+                  "value": "USA"
+                },
+                {
+                  "name": "Venezuela",
+                  "value": "Venezuela"
+                },
+                {
+                  "name": "Ireland",
+                  "value": "Ireland"
+                },
+                {
+                  "name": "Belgium",
+                  "value": "Belgium"
+                },
+                {
+                  "name": "Norway",
+                  "value": "Norway"
+                },
+                {
+                  "name": "Denmark",
+                  "value": "Denmark"
+                },
+                {
+                  "name": "Finland",
+                  "value": "Finland"
+                },
+                {
+                  "name": "Poland",
+                  "value": "Poland"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "7cb0840d-e7d2-49f2-8fa2-0f288b6aa331",
+      "name": "Post Customer Data",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        1264,
+        96
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "6y4EdXnP0odvfBu5",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "for (const item of $input.all()) {\n  for (const key of Object.keys(item.json)) {\n    if (typeof item.json[key] === 'string') {\n      item.json[key] = item.json[key]\n        .replace(/[\\r\\n]+/g, ' ')\n        .replace(/\\s+/g, ' ')\n        .trim();\n    }\n  }\n}\n\nreturn $input.all();"
+      },
+      "id": "a4cbc89a-d468-4efc-b928-70a05ee7a15b",
+      "name": "Formatting the Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        96
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Formatting the Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Split Customers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Auto-fixing Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auto-fixing Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Auto-fixing Output Parser",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Customers": {
+      "main": [
+        [
+          {
+            "node": "Post Customer Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formatting the Data": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "48c981bc-8a1e-4516-98ca-dfc190be62f0",
+  "meta": {
+    "instanceId": "4b8a2db094a7b9da4ecc9e6542e4966557597706bc53c40e7ee9347db03d3716"
+  },
+  "nodeGroups": [],
+  "id": "55yV2ce9u2z4Au7u",
+  "tags": []
+}
